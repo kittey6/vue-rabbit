@@ -4,6 +4,7 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import { loginAPI } from '../apis/user'
 
+
 export const useUserStore = defineStore('user', () => {
     //1.定义管理用户数据的state
     const userInfo = ref({})
@@ -14,8 +15,12 @@ export const useUserStore = defineStore('user', () => {
     }
 
     //定义退出登录
-    const clearUserInfo = () => {
+    const clearUserInfo = async () => {
         userInfo.value = {}
+        // ✅ 动态导入 cartStore（不会造成循环依赖）
+        const { useCartStore } = await import('./cartStore')
+        const cartStore = useCartStore()
+        cartStore.clearCart()
     }
     //3.以对象的格式把state和action return
     return { userInfo, getUserInfo, clearUserInfo }
