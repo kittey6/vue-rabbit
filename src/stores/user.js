@@ -3,7 +3,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { loginAPI } from '../apis/user'
-
+import { mergeCartAPI } from '@/apis/cart'
 
 export const useUserStore = defineStore('user', () => {
     //1.定义管理用户数据的state
@@ -12,6 +12,17 @@ export const useUserStore = defineStore('user', () => {
     const getUserInfo = async ({ account, password }) => {
         const res = await loginAPI({ account, password })
         userInfo.value = res.data.result
+        //合并购物车的操作
+        const { useCartStore } = await import('./cartStore')
+        const cartStore = useCartStore()
+        await mergeCartAPI(cartStore.cartList.map((itme) => {
+            return {
+                skuId: itme.skuId,
+                selected: itme.selected,
+                count: itme.count
+            }
+        }))
+        cartStore.updateNewList()
     }
 
     //定义退出登录
