@@ -90,7 +90,7 @@
                 </div>
                 <!-- 提交订单 -->
                 <div class="submit">
-                    <el-button type="primary" size="large">提交订单</el-button>
+                    <el-button type="primary" @click="createOrder" size="large">提交订单</el-button>
                 </div>
             </div>
         </div>
@@ -120,8 +120,12 @@
 </template>
 
 <script setup lang="ts">
-import { getCheckoutInfoAPI } from '@/apis/checkout'
+import { getCheckoutInfoAPI, createOrderAPI } from '@/apis/checkout'
 import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useCartStore } from '@/stores/cartStore'
+const cartStore = useCartStore()
+const router = useRouter()
 
 const checkInfo = ref({}) // 订单对象
 const curAddress = ref({}) // 地址对象
@@ -129,7 +133,7 @@ const getCheckInfo = async () => {
     const res = await getCheckoutInfoAPI()
     checkInfo.value = res.data.result
     //适配默认地址
-    //从第地址列表中筛选出来 isDefault === 0 那一项
+    //从地址列表中筛选出来 isDefault === 0 那一项
     const item = checkInfo.value.userAddresses.find((item) => item.isDefault === 0)
     curAddress.value = item
 }
@@ -148,6 +152,34 @@ const confrim = () => {
     showDialog.value = false
     activeAddress.value = {}
 }
+// 创建订单
+const createOrder = async () => {
+    const res = await createOrderAPI({
+        deliveryTimeType: 1,
+        payType: 1,
+        payChannel: 1,
+        buyerMessage: '',
+        goods: checkInfo.value.goods.map(item => {
+            return {
+                skuId: item.skuId,
+                count: item.count
+            }
+        }),
+        addressId: curAddress.value.id
+    })
+    console.log(res);
+
+    const orderId = res.data.result.id
+    router.push({
+        path: '/pay',
+        query: {
+            id: orderId
+        }
+    })
+    //更新购物车
+    cartStore.updateNewList()
+}
+
 </script>
 
 <style scoped lang="scss">
