@@ -1,9 +1,8 @@
 <template>
     <div class="order-container">
-        <el-tabs>
+        <el-tabs @tab-Change="tabChange">
             <!-- tab切换 -->
             <el-tab-pane v-for="item in tabTypes" :key="item.name" :label="item.label" />
-
             <div class="main-container">
                 <div class="holder-container" v-if="orderList.length === 0">
                     <el-empty description="暂无订单数据" />
@@ -114,6 +113,11 @@ const getOrderList = async () => {
 }
 onMounted(() => getOrderList())
 
+const tabChange = (type)=>{
+    console.log(type);
+    params.value.orderState = type
+    getOrderList()
+}
 </script>
 
 <style scoped lang="scss">
